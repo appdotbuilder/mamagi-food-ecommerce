@@ -1,19 +1,33 @@
+import { db } from '../db';
+import { ordersTable } from '../db/schema';
 import { type UpdatePaymentStatusInput, type Order } from '../schema';
+import { eq } from 'drizzle-orm';
 
-export async function updatePaymentStatus(input: UpdatePaymentStatusInput): Promise<Order> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is updating the payment status of an existing order in the database.
-    return Promise.resolve({
-        id: input.id,
-        customer_id: 1, // Placeholder
-        delivery_area_id: 1, // Placeholder
-        total_amount: 0, // Placeholder
-        delivery_fee: 0, // Placeholder
-        status: 'order_received',
-        payment_method: 'cod',
+export const updatePaymentStatus = async (input: UpdatePaymentStatusInput): Promise<Order> => {
+  try {
+    // Update the payment status and updated_at timestamp
+    const result = await db.update(ordersTable)
+      .set({
         payment_status: input.payment_status,
-        notes: null,
-        created_at: new Date(),
         updated_at: new Date()
-    } as Order);
-}
+      })
+      .where(eq(ordersTable.id, input.id))
+      .returning()
+      .execute();
+
+    if (result.length === 0) {
+      throw new Error(`Order with id ${input.id} not found`);
+    }
+
+    // Convert numeric fields back to numbers before returning
+    const order = result[0];
+    return {
+      ...order,
+      total_amount: parseFloat(order.total_amount),
+      delivery_fee: parseFloat(order.delivery_fee)
+    };
+  } catch (error) {
+    console.error('Payment status update failed:', error);
+    throw error;
+  }
+};

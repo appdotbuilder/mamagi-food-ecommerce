@@ -1,29 +1,18 @@
+import { useState } from 'react';
+import CustomerApp from '@/components/CustomerApp';
+import AdminApp from '@/components/AdminApp';
 import './App.css';
 
+type AppMode = 'customer' | 'admin';
+
 function App() {
-  return (
-    <div>
-      <div className="gradient"></div>
-      <div className="grid"></div>
-      <div className="container">
-        <h1 className="title">Under Construction</h1>
-        <p className="description">
-          Your app is under construction. It's being built right now!
-        </p>
-        <div className="dots">
-          <div className="dot"></div>
-          <div className="dot"></div>
-          <div className="dot"></div>
-        </div>
-        <footer className="footer">
-          Built with ❤️ by{" "}
-          <a href="https://app.build" target="_blank" className="footer-link">
-            app.build
-          </a>
-        </footer>
-      </div>
-    </div>
-  );
+  const [mode, setMode] = useState<AppMode>('customer');
+
+  if (mode === 'admin') {
+    return <AdminApp onSwitchToCustomer={() => setMode('customer')} />;
+  }
+
+  return <CustomerApp onSwitchToAdmin={() => setMode('admin')} />;
 }
 
 export default App;
